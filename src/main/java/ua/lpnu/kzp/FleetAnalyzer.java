@@ -125,22 +125,18 @@ public final class FleetAnalyzer {
      * @return незмінний {@link TripSummary}
      */
     public static TripSummary calculateSummary(List<Trip> trips) {
-        double totalKm = 0.0;
-        double totalFuel = 0.0;
-        double maxTripKm = 0.0;
-        double totalNormFuel = 0.0;
+        java.util.DoubleSummaryStatistics kmStats = TripQueries.kmStatistics(trips);
+        int validCount = (int) kmStats.getCount();
+        double totalKm = kmStats.getSum();
+        double maxTripKm = validCount > 0 ? kmStats.getMax() : 0.0;
 
-        for (Trip trip : trips) {
-            MileageFuel mf = trip.toMileageFuel();
-            totalKm += mf.km();
-            totalFuel += mf.fuelLiters();
-            totalNormFuel += trip.calculateNormFuelLiters();
-            if (mf.km() > maxTripKm) {
-                maxTripKm = mf.km();
-            }
-        }
+        double totalFuel = trips.stream()
+                .mapToDouble(Trip::getFuelLiters)
+                .sum();
+        double totalNormFuel = trips.stream()
+                .mapToDouble(Trip::calculateNormFuelLiters)
+                .sum();
 
-        int validCount = trips.size();
         double avgFuelPer100Km = totalKm > 0.0 ? (totalFuel / totalKm) * 100.0 : 0.0;
         return new TripSummary(validCount, totalKm, avgFuelPer100Km, maxTripKm, totalNormFuel);
     }

@@ -35,12 +35,12 @@ jobs:
         run: .\mvnw.cmd -B clean verify "-Dbuild.number=${{ github.run_number }}"
 
       - name: Check --version output
-        run: java -jar target/lab01-3.0.0.jar --version
+        run: java -jar target/lab01-4.0.0.jar --version
 
       - name: Upload JAR
         if: success()
         uses: actions/upload-artifact@v4
         with:
           name: jar-${{ matrix.os }}-${{ github.run_number }}
-          path: target/lab01-3.0.0.jar
+          path: target/lab01-4.0.0.jar
           if-no-files-found: error
