@@ -11,7 +11,7 @@ import java.util.Locale;
 
 /**
  * Аналізатор даних предметної області «Автопарк / поїздки» (Варіант 7).
- * Використовує об'єктну модель {@link Trip} та незмінні {@link TripSummary} і {@link MileageFuel}.
+ * Працює з поліморфною колекцією {@code List<Trip>} без розгалужень за конкретним підтипом.
  */
 public final class FleetAnalyzer {
 
@@ -57,13 +57,17 @@ public final class FleetAnalyzer {
             return summary.maxTripKm();
         }
 
+        public double getTotalNormFuelLiters() {
+            return summary.totalNormFuelLiters();
+        }
+
         public List<String> getErrors() {
             return errors;
         }
     }
 
     /**
-     * Зчитує файл CSV у кодуванні UTF-8 та перетворює валідні рядки на об'єкти {@link Trip}.
+     * Зчитує файл CSV у кодуванні UTF-8 та перетворює валідні рядки на підтипи {@link Trip}.
      *
      * @param inputPath шлях до вхідного файлу
      * @return результат аналізу з метриками та діагностикою помилок
@@ -85,7 +89,7 @@ public final class FleetAnalyzer {
     }
 
     /**
-     * Виконує розбір списку CSV-рядків у {@code List<Trip>} та обчислює показники.
+     * Виконує розбір списку CSV-рядків у поліморфну колекцію {@code List<Trip>} та обчислює показники.
      *
      * @param lines список рядків вхідного файлу
      * @return результат аналізу
@@ -114,20 +118,23 @@ public final class FleetAnalyzer {
     }
 
     /**
-     * Обчислює чотири підсумкові показники на основі списку валідних поїздок {@link Trip}.
+     * Обчислює підсумкові показники на основі поліморфної колекції {@code List<Trip>}.
+     * Нормативна витрата пального визначається через поліморфний метод {@link Trip#calculateNormFuelLiters()}.
      *
-     * @param trips список валідних об'єктів {@link Trip}
+     * @param trips список валідних об'єктів {@link Trip} різних підтипів
      * @return незмінний {@link TripSummary}
      */
     public static TripSummary calculateSummary(List<Trip> trips) {
         double totalKm = 0.0;
         double totalFuel = 0.0;
         double maxTripKm = 0.0;
+        double totalNormFuel = 0.0;
 
         for (Trip trip : trips) {
             MileageFuel mf = trip.toMileageFuel();
             totalKm += mf.km();
             totalFuel += mf.fuelLiters();
+            totalNormFuel += trip.calculateNormFuelLiters();
             if (mf.km() > maxTripKm) {
                 maxTripKm = mf.km();
             }
@@ -135,11 +142,11 @@ public final class FleetAnalyzer {
 
         int validCount = trips.size();
         double avgFuelPer100Km = totalKm > 0.0 ? (totalFuel / totalKm) * 100.0 : 0.0;
-        return new TripSummary(validCount, totalKm, avgFuelPer100Km, maxTripKm);
+        return new TripSummary(validCount, totalKm, avgFuelPer100Km, maxTripKm, totalNormFuel);
     }
 
     /**
-     * Формує текстовий звіт у тому самому форматі, що й у лабораторній роботі №1.
+     * Формує текстовий звіт із збереженням усіх контрольних показників попередніх робіт.
      *
      * @param result результат аналізу
      * @return відформатований текст звіту
@@ -152,6 +159,7 @@ public final class FleetAnalyzer {
         sb.append(String.format(Locale.ROOT, "Сумарний кілометраж:        %8.2f км", result.getTotalKm())).append(nl);
         sb.append(String.format(Locale.ROOT, "Середня витрата на 100 км:  %8.2f л/100км", result.getAvgFuelPer100Km())).append(nl);
         sb.append(String.format(Locale.ROOT, "Найбільша поїздка:          %8.2f км", result.getMaxTripKm())).append(nl);
+        sb.append(String.format(Locale.ROOT, "Нормативна витрата пального:%8.2f л", result.getTotalNormFuelLiters())).append(nl);
 
         if (result.getValidCount() == 0) {
             sb.append("Попередження: жодного коректного запису не знайдено.").append(nl);
