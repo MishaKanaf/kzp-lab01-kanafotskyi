@@ -76,7 +76,7 @@ public final class Main {
     }
 
     private static void printHelp() {
-        System.out.printf("Використання: java -jar lab01-1.0.0.jar [опції]%n");
+        System.out.printf("Використання: java -jar lab01-3.0.0.jar [опції]%n");
         System.out.printf("Опції:%n");
         System.out.printf("  --help            показати цю довідку%n");
         System.out.printf("  --version         вивести версію програми та номер збірки%n");
