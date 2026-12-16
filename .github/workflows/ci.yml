@@ -35,12 +35,19 @@ jobs:
         run: .\mvnw.cmd -B clean verify "-Dbuild.number=${{ github.run_number }}"
 
       - name: Check --version output
-        run: java -jar target/lab01-4.0.0.jar --version
+        run: java -jar target/lab01-5.0.0.jar --version
 
-      - name: Upload JAR
+      - name: Generate CSV and JSON exports
+        run: |
+          java "-Dfile.encoding=UTF-8" "-Dstdout.encoding=UTF-8" -jar target/lab01-5.0.0.jar --export-csv out/lab5-trips.csv --export-json out/lab5-trips.json
+
+      - name: Upload JAR, CSV and JSON artifacts
         if: success()
         uses: actions/upload-artifact@v4
         with:
-          name: jar-${{ matrix.os }}-${{ github.run_number }}
-          path: target/lab01-4.0.0.jar
+          name: lab5-artifacts-${{ matrix.os }}-${{ github.run_number }}
+          path: |
+            target/lab01-5.0.0.jar
+            out/lab5-trips.csv
+            out/lab5-trips.json
           if-no-files-found: error
