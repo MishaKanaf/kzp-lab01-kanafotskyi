@@ -2,7 +2,8 @@
 
 from __future__ import annotations
 
-from collections.abc import Iterable
+from collections.abc import Iterable, Sequence
+from .models import DetailedTripProtocol, FleetSummary, TripProtocol
 
 DEFAULT_THRESHOLD = 100.0
 
@@ -84,3 +85,76 @@ def make_summary(
         "selected_distance": total_distance(selected),
         "selected_fuel": total_fuel(selected),
     }
+
+
+def summarize_fuel_need(trips: Iterable[TripProtocol]) -> FleetSummary:
+    """Polymorphically summarize fuel consumption across TripProtocol items."""
+    count = 0
+    total_fuel_val = 0.0
+    fuel_by_vehicle: dict[str, float] = {}
+    for trip in trips:
+        needed = trip.fuel_need()
+        count += 1
+        total_fuel_val += needed
+        fuel_by_vehicle[trip.vehicle] = fuel_by_vehicle.get(trip.vehicle, 0.0) + needed
+    return FleetSummary(
+        count=count,
+        total_fuel=total_fuel_val,
+        fuel_by_vehicle=tuple(sorted(fuel_by_vehicle.items())),
+    )
+
+
+def filter_trips_above_threshold(
+    trips: Sequence[DetailedTripProtocol],
+    threshold: float = DEFAULT_THRESHOLD,
+) -> list[DetailedTripProtocol]:
+    """Filter trip objects strictly exceeding threshold distance."""
+    return [trip for trip in trips if trip.kilometers > threshold]
+
+
+def distance_by_trip_vehicle(trips: Iterable[DetailedTripProtocol]) -> dict[str, float]:
+    """Aggregate total distance per vehicle from trip objects."""
+    totals: dict[str, float] = {}
+    for trip in trips:
+        totals[trip.vehicle] = totals.get(trip.vehicle, 0.0) + trip.kilometers
+    return dict(sorted(totals.items()))
+
+
+def unique_trip_drivers(trips: Iterable[DetailedTripProtocol]) -> set[str]:
+    """Return unique drivers from trip objects."""
+    return {trip.driver for trip in trips}
+
+
+def total_trip_kilometers(trips: Iterable[DetailedTripProtocol]) -> float:
+    """Sum total kilometers across trip objects."""
+    return sum(trip.kilometers for trip in trips)
+
+
+def total_trip_fuel_need(trips: Iterable[TripProtocol]) -> float:
+    """Polymorphically sum fuel_need() across TripProtocol objects."""
+    return sum(trip.fuel_need() for trip in trips)
+
+
+def summarize_trip_metrics(
+    trips: Sequence[DetailedTripProtocol],
+    *metrics: str,
+    threshold: float = DEFAULT_THRESHOLD,
+    **labels: str,
+) -> dict[str, int | float]:
+    """Summarize selected polymorphic metrics for trip objects."""
+    filtered = filter_trips_above_threshold(trips, threshold=threshold)
+    available: dict[str, float] = {
+        "kilometers": total_trip_kilometers(filtered),
+        "fuel_liters": total_trip_fuel_need(filtered),
+        "fuel_need": total_trip_fuel_need(filtered),
+    }
+    selected = metrics if metrics else ("kilometers", "fuel_need")
+    result: dict[str, int | float] = {"count": len(filtered)}
+    for metric in selected:
+        if metric not in available:
+            raise ValueError(f"Unknown metric: {metric!r}")
+        label = labels.get(metric, metric)
+        if label in result:
+            raise ValueError(f"Duplicate metric label: {label!r}")
+        result[label] = available[metric]
+    return result

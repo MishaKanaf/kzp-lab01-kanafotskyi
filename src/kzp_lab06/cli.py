@@ -6,10 +6,10 @@ import argparse
 import sys
 from pathlib import Path
 
-from .analysis import DEFAULT_THRESHOLD, make_summary
+from .analysis import DEFAULT_THRESHOLD
 from .errors import DataError
-from .loader import load_records
-from .reporting import format_report, write_report
+from .loader import load_trips
+from .reporting import format_object_report, write_report
 
 
 def _reconfigure_streams() -> None:
@@ -44,9 +44,8 @@ def main(argv: list[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
     try:
-        records = load_records(args.input_csv)
-        summary = make_summary(records, threshold=args.threshold)
-        report_text = format_report(summary)
+        trips = load_trips(args.input_csv)
+        report_text = format_object_report(trips, threshold=args.threshold)
         write_report(args.output_report, report_text)
     except DataError as error:
         print(f"Помилка даних: {error}", file=sys.stderr)

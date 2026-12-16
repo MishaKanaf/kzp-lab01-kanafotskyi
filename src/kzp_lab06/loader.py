@@ -9,6 +9,7 @@ from datetime import date
 from pathlib import Path
 
 from .errors import DataError
+from .models import CargoTrip, PassengerTrip, Trip
 
 REQUIRED_FIELDS = {"vehicle", "driver", "date", "kilometers", "fuel_liters"}
 
@@ -102,3 +103,54 @@ def iter_records(path: Path) -> Iterator[dict[str, object]]:
 def load_records(path: Path) -> list[dict[str, object]]:
     """Завантажує всі перевірені записи поїздок із CSV у список."""
     return list(iter_records(path))
+
+
+_PASSENGER_PREFIXES: tuple[str, ...] = (
+    "renault master",
+    "ford transit",
+    "mercedes sprinter",
+    "volkswagen crafter",
+)
+_CARGO_PREFIXES: tuple[str, ...] = (
+    "man tgx",
+    "iveco daily",
+    "volvo fh",
+    "scania",
+    "daf",
+)
+
+
+def create_trip(
+    vehicle: str,
+    driver: str,
+    trip_date: object,
+    kilometers: float,
+    fuel_liters: float,
+) -> Trip:
+    """Create a domain Trip subtype instance based on vehicle class."""
+    normalized_name = vehicle.casefold()
+    if any(prefix in normalized_name for prefix in _PASSENGER_PREFIXES):
+        return PassengerTrip(vehicle, driver, trip_date, kilometers, fuel_liters)  # type: ignore[arg-type]
+    if any(prefix in normalized_name for prefix in _CARGO_PREFIXES):
+        return CargoTrip(vehicle, driver, trip_date, kilometers, fuel_liters)  # type: ignore[arg-type]
+    return Trip(vehicle, driver, trip_date, kilometers, fuel_liters)  # type: ignore[arg-type]
+
+
+def iter_trips(path: Path | str):
+    """Stream validated Trip subtype objects from CSV."""
+    for row_number, record in enumerate(iter_records(path), start=1):
+        try:
+            yield create_trip(
+                str(record["vehicle"]),
+                str(record["driver"]),
+                record["date"],
+                float(record["kilometers"]),  # type: ignore[arg-type]
+                float(record["fuel_liters"]),  # type: ignore[arg-type]
+            )
+        except ValueError as error:
+            raise DataError(f"Row {row_number}: {error}") from error
+
+
+def load_trips(path: Path | str) -> list[Trip]:
+    """Load all trips from CSV into typed Trip objects."""
+    return list(iter_trips(path))
