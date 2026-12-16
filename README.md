@@ -1,7 +1,14 @@
-# КЗП — Лабораторна робота №5 (Варіант 7: Автопарк)
+# КЗП — Лабораторна робота №6 (Варіант 7: «Автопарк»)
 
-Реалізовано параметризоване сховище Repository<T>, виняток DataStorageException, анотацію @CsvColumn, рефлексивні експортери CsvExporter<T> та JsonExporter<T>, кешування полів ExportFieldCache, документний парсер CsvParser та round-trip перевірку для TripRecord.
+Модульний Python-застосунок (`kzp-fleet-report` v6.0.0) для читання, валідації та аналізу поїздок автопарку з UTF-8 CSV, побудови детермінованого текстового звіту та потокової обробки великих CSV-файлів.
 
-- Перевірка: .\mvnw.cmd clean verify
-- Версія: java -jar target\lab01-5.0.0.jar --version
-- Експорт: java -jar target\lab01-5.0.0.jar --export-csv out\lab5-trips.csv --export-json out\lab5-trips.json
+## Швидкий старт
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -e ".[dev]"
+python -m pytest -v
+ruff check
+ruff format --check
+python -m kzp_lab06.cli data/input.csv reports/summary.txt
+python -m kzp_lab06.benchmark
