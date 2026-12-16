@@ -8,3 +8,10 @@ build/
 dist/
 *.egg-info/
 reports/
+target/
+out/
+reports/
+.venv*/
+dist/
+build/
+*.egg-info/
