@@ -1,14 +1,22 @@
-# КЗП — Лабораторна робота №6 (Варіант 7: «Автопарк»)
+# Кросплатформні засоби програмування
 
-Модульний Python-застосунок (`kzp-fleet-report` v6.0.0) для читання, валідації та аналізу поїздок автопарку з UTF-8 CSV, побудови детермінованого текстового звіту та потокової обробки великих CSV-файлів.
+**Виконав:** Канафоцький М. (КІ-303)  
+**Варіант:** №7  
+**Предметна область:** автопарк (ehicle,driver,date,kilometers,fuel_liters)
 
-## Швидкий старт
-```powershell
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install -e ".[dev]"
-python -m pytest -v
-ruff check
-ruff format --check
-python -m kzp_lab06.cli data/input.csv reports/summary.txt
-python -m kzp_lab06.benchmark
+## Структура репозиторію
+
+Java та Python фізично розділено на незалежні Git-гілки:
+
+| Гілка | Мова | Лабораторні роботи |
+| :--- | :--- | :--- |
+| java | Java 21 | №1–5 |
+| python | Python 3.12 | №6 |
+
+Кожна гілка містить власний вихідний код, тести, вхідні дані, документацію та конфігурацію збірки. Залежності встановлюються через Maven та pip із зовнішніх джерел.
+
+## Тестування та CI
+- **Java:** JUnit 5, Maven та SpotBugs (ci.yml).
+- **Python:** 23 тести pytest, uff та збірка wheel (python-ci.yml).
+
+Гілка main використовується лише для навігації між проєктами.
