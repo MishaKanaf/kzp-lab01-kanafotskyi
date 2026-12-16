@@ -2,7 +2,11 @@
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from pathlib import Path
+
+from .analysis import DEFAULT_THRESHOLD, make_summary
+from .models import DetailedTripProtocol
 
 
 def _escape_inline(text: str) -> str:
@@ -59,3 +63,22 @@ def write_report(path: Path, text: str) -> None:
         from .errors import DataError
 
         raise DataError(f"Не вдалося записати файл звіту: {path}") from error
+
+
+def format_object_report(
+    trips: Sequence[DetailedTripProtocol],
+    threshold: float = DEFAULT_THRESHOLD,
+) -> str:
+    """Format deterministic fleet report from Trip objects via DetailedTripProtocol."""
+    records_view: list[dict[str, object]] = [
+        {
+            "vehicle": trip.vehicle,
+            "driver": trip.driver,
+            "date": trip.date,
+            "kilometers": trip.kilometers,
+            "fuel_liters": trip.fuel_need(),
+        }
+        for trip in trips
+    ]
+    summary = make_summary(records_view, threshold=threshold)
+    return format_report(summary)

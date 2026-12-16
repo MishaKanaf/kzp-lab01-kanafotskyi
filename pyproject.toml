@@ -1,11 +1,11 @@
 [build-system]
-requires = ["setuptools>=68", "wheel"]
+requires = ["setuptools>=68.0", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "kzp-fleet-report"
-version = "6.0.0"
-description = "Fleet trip CSV processing and reporting (Lab 6, Variant 7)"
+version = "7.0.0"
+description = "Object-oriented fleet trip data processing and reporting (KZP Lab 7, Variant 7)"
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = []
